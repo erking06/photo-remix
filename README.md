@@ -15,12 +15,16 @@ Upload a photo, choose a look, and download a 1024 × 1024 PNG. Everything is pr
 
 ## How it works
 
-- **TensorFlow.js:** runs local image calculations and pretrained models for optional background separation and custom style transfer.
-- **JavaScript and HTML Canvas:** apply graphic effects and render downloadable images. Mosaic uses color matching to assemble 4,096 tiles from 374 public-domain artworks.
+- **TensorFlow.js:** helps process images and apply machine learning effects directly in your browser.
+- **JavaScript:** powers the tool and its interactions.
+- **HTML Canvas:** draws the finished image so you can download it.
 
-## Run locally
+The mosaic matches thousands of tiny artworks by color to recreate your photo.
 
-Clone the repository and serve the static site with Python 3:
+<details>
+<summary>Run locally</summary>
+
+Clone the repository and serve the site with Python 3:
 
 ```bash
 git clone https://github.com/erking06/photo-remix.git
@@ -28,7 +32,9 @@ cd photo-remix
 python3 -m http.server 8000 --directory dist
 ```
 
-Open [localhost:8000](http://localhost:8000).
+Open [localhost:8000](http://localhost:8000). Analytics is disabled in local copies.
+
+</details>
 
 ## License and credits
 
