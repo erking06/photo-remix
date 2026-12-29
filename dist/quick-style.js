@@ -1,8 +1,8 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const content=$('content-canvas'),reference=$('style-canvas'),result=$('quick-result');
-const presets={warm:'Warm brushwork',expressive:'Water Lilies',classic:'Paris Street',soft:'Soft poppy field',stilllife:'Floral'};
-const state={photo:null,style:null,ref:'warm',busy:false,hasResult:false,demo:false,error:false,comparing:false,rendered:null};
+const presets={comic:'Comic book',pixel:'Pixel art',print:'Retro print',neon:'Neon',ink:'Ink portrait'};
+const state={photo:null,style:null,ref:'comic',busy:false,hasResult:false,demo:false,error:false,comparing:false,rendered:null};
 function notify(){window.dispatchEvent(new Event('portrait:state'))}
 function status(msg,error=false){state.error=error;$('run-status').textContent=msg;$('run-status').classList.toggle('error',error);$('apply').hidden=!error||!state.photo;notify()}
 function makeCanvas(n,h=n){const c=document.createElement('canvas');c.width=n;c.height=h;return c}
@@ -43,16 +43,23 @@ function busy(v){state.busy=v;for(const id of ['content-file','style-file','stre
 function invalidate(){state.hasResult=false;state.rendered=null;state.comparing=false;result.hidden=true;$('result-empty').hidden=false;$('compare').textContent='Original';$('compare').disabled=true;$('export').disabled=true;notify()}
 function showPhoto(){content.width=content.height=384;cover(content,state.photo);$('source-wrap').hidden=false;[['compare','Original']].forEach(([id,v])=>$(id).textContent=v)}
 function drawOutput(canvas){const g=result.getContext('2d');g.clearRect(0,0,1024,1024);g.imageSmoothingQuality='high';g.drawImage(canvas,0,0,1024,1024);result.hidden=false;$('result-empty').hidden=true}
-async function render(){if(!state.photo||!state.style)return;invalidate();status('Preparing image…');
+async function render(){if(!state.photo||(state.ref==='custom'&&!state.style))return;invalidate();status('Preparing image…');
  let input,refTensor,refVec,contentVec,blend,out;
- try{const {styleNet,transformNet}=await loadNeuralModels(msg=>{status(msg.includes('Loading')?'Loading styles for the first time…':'Styling your photo…')});status('Styling your photo…');await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const alpha=+$('strength').value/100;
+ try{
+ if(state.ref!=='custom'){
+  if(typeof window.makeGraphicAvatar!=='function')await import('./avatar-effects.js?v=11');
+  if(typeof window.makeGraphicAvatar!=='function')throw Error('Image engine could not load. Refresh this page and try again.');
+  state.rendered=await window.makeGraphicAvatar(state.photo,state.ref,+$('strength').value/100,msg=>status(msg));
+  drawOutput(state.rendered);state.hasResult=true;state.comparing=false;status('Ready to download.');return;
+ }
+ const {styleNet,transformNet}=await loadNeuralModels(msg=>{status(msg.includes('Loading')?'Loading styles for the first time…':'Styling your photo…')});status('Styling your photo…');await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const alpha=+$('strength').value/100;
  input=tf.tidy(()=>preprocess(content));refTensor=tf.tidy(()=>preprocess(reference));refVec=tf.tidy(()=>styleNet.predict(refTensor));contentVec=tf.tidy(()=>styleNet.predict(input));blend=tf.tidy(()=>refVec.mul(alpha).add(contentVec.mul(1-alpha)));out=tf.tidy(()=>transformNet.predict([input,blend]).squeeze().clipByValue(0,1));
  const img=makeCanvas(content.width);await tf.browser.toPixels(out,img);qualityProbe(content,img);if($('detail').checked)finishPortrait(img,content);qualityProbe(content,img);state.rendered=makeCanvas(1024);const g=state.rendered.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(img,0,0,1024,1024);drawOutput(state.rendered);state.hasResult=true;state.comparing=false;status('Ready to download.');
  }catch(e){invalidate();status('Could not style this photo. '+(e.message||'Try another photo.'),true);throw e}
  finally{for(const t of [input,refTensor,refVec,contentVec,blend,out])t?.dispose()}
 }
-async function choosePreset(id){if(state.busy)return;busy(true);try{state.style=await loadImage('reference/'+id+'.jpg');state.ref=id;cover(reference,state.style);$('style-label').textContent=presets[id];for(const b of document.querySelectorAll('[data-ref]'))b.setAttribute('aria-pressed',String(b.dataset.ref===id));if(state.photo)await render();else status('Ready when you are.')}catch(e){if(!state.error)status(e.message,true)}finally{busy(false)}}
-async function loadFile(file,type='content'){if(state.busy)throw Error('Wait for the current image.');busy(true);try{const img=await readFile(file);if(type==='content'){state.photo=img;state.demo=false;$('content-label').textContent='Your original';showPhoto()}else{state.style=img;state.ref='custom';cover(reference,img);$('style-label').textContent='Your style';for(const b of document.querySelectorAll('[data-ref]'))b.setAttribute('aria-pressed','false')}if(state.photo&&state.style)await render();else status('Choose a portrait to begin.')}
+async function choosePreset(id){if(state.busy)return;busy(true);try{state.style=null;state.ref=id;$('strength').value=100;$('strength-value').textContent='100%';$('detail-wrap').hidden=true;$('style-label').textContent=presets[id];for(const b of document.querySelectorAll('[data-ref]'))b.setAttribute('aria-pressed',String(b.dataset.ref===id));if(state.photo)await render();else status('Ready when you are.')}catch(e){if(!state.error)status(e.message,true)}finally{busy(false)}}
+async function loadFile(file,type='content'){if(state.busy)throw Error('Wait for the current image.');busy(true);try{const img=await readFile(file);if(type==='content'){state.photo=img;state.demo=false;$('content-label').textContent='Your original';showPhoto()}else{state.style=img;state.ref='custom';$('strength').value=75;$('strength-value').textContent='75%';$('detail-wrap').hidden=false;cover(reference,img);$('style-label').textContent='Your style';for(const b of document.querySelectorAll('[data-ref]'))b.setAttribute('aria-pressed','false')}if(state.photo&&(state.ref!=='custom'||state.style))await render();else status('Choose a portrait to begin.')}
  catch(e){if(!state.error)status(e.message,true);throw e}finally{busy(false)}}
 async function useDemo(){if(state.busy)return;busy(true);try{state.photo=await loadImage('sample.svg');state.demo=true;$('content-label').textContent='Sample photo';showPhoto();await render()}catch(e){if(!state.error)status(e.message,true)}finally{busy(false)}}
 async function rerender(){if(state.busy||!state.photo)return;busy(true);try{await render()}catch{}finally{busy(false)}}
@@ -63,5 +70,5 @@ document.querySelectorAll('[data-ref]').forEach(b=>b.addEventListener('click',()
 $('strength').addEventListener('input',()=>$('strength-value').textContent=$('strength').value+'%');$('strength').addEventListener('change',rerender);$('detail').addEventListener('change',rerender);
 $('compare').addEventListener('click',()=>{if(!state.hasResult||state.busy)return;state.comparing=!state.comparing;drawOutput(state.comparing?content:state.rendered);$('compare').textContent=state.comparing?'Styled':'Original'});
 $('export').addEventListener('click',()=>{if(!state.hasResult||state.busy)return;state.rendered.toBlob(b=>{if(!b){status('Download failed. Try again.',true);return}const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='portrait-remix.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)},'image/png')});
-window.PortraitLab={loadFile,getState:()=>({busy:state.busy,ready:!!state.photo&&!!state.style,hasResult:state.hasResult,demo:state.demo,timing:null,status:$('run-status').textContent,error:state.error})};
-choosePreset('warm');
+window.PortraitLab={loadFile,getState:()=>({busy:state.busy,ready:!!state.photo&&(state.ref!=='custom'||!!state.style),hasResult:state.hasResult,demo:state.demo,timing:null,status:$('run-status').textContent,error:state.error})};
+choosePreset('comic');

@@ -10,7 +10,8 @@ I'm building this as a hands-on learning project. The goal is to understand how 
 
 ## What can you do?
 
-- **Style transfer:** give a portrait the colors, texture and appearance of another image.
+- **Graphic avatars:** Comic, Pixel, Retro Print, Neon, and Ink. TensorFlow.js calculates colors, smoothing, and edges; the effects are deterministic image processing.
+- **Custom AI style transfer:** use pretrained models to give a portrait the appearance of a reference image.
 - **Mosaic:** rebuild a portrait from 4,096 miniature artworks.
 - **Learn:** see how an image becomes numbers and explore what a machine-learning model does.
 - **Train a model:** watch a tiny model learn a simple pattern from examples.
