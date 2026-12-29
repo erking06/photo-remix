@@ -92,3 +92,5 @@ The [learning guide](LEARNING.md) contains five small experiments covering image
 - The MediaPipe Selfie Segmentation model is licensed under Apache 2.0; see [model notice](dist/avatar-models/NOTICE.txt).
 - The mosaic includes verified public-domain artworks from the [Art Institute of Chicago](https://api.artic.edu/docs/). See [individual sources](dist/mosaic-credits.json).
 - Original application code is licensed under [Apache-2.0](LICENSE). Separately licensed private-preview UI components and personal test images are not included in this repository.
+
+All example previews and Try example use the same original abstract planet illustration, with no human or demographic depiction. The previews are actual renders of the three looks.

@@ -20,7 +20,7 @@ async function loadFile(file){
  try{if(!file||file.size>10*1024*1024)throw Error('Choose one image under 10 MB.');if(!['image/jpeg','image/png','image/webp'].includes(file.type)&&!(file.type===''&&/\.(jpe?g|png|webp)$/i.test(file.name)))throw Error('Choose a JPG, PNG, or WebP.');u=URL.createObjectURL(file);const im=await loadImage(u);if(im.width*im.height>65e6)throw Error('Choose a smaller resolution image.');if(im.decode)await im.decode().catch(()=>{});await render(im,false)}
  catch(e){status(e.message,true);throw e}finally{if(u)URL.revokeObjectURL(u);setBusy(false)}
 }
-async function demo(){if(state.busy)return;setBusy(true);try{await render(await loadImage('sample.svg'),true)}catch(e){status(e.message,true)}finally{setBusy(false)}}
+async function demo(){if(state.busy)return;setBusy(true);try{await render(await loadImage('sample-abstract.svg'),true)}catch(e){status(e.message,true)}finally{setBusy(false)}}
 $('export').addEventListener('click',()=>{if(!state.hasResult||state.busy)return;out.toBlob(b=>{if(!b){status('Download failed. Retry.',true);return}const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='portrait-remix-mosaic.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)},'image/png')});
 $('content-file').addEventListener('change',async e=>{try{if(e.target.files[0])await loadFile(e.target.files[0])}catch{}finally{e.target.value=''}});$('use-demo').addEventListener('click',demo);
 $('collection-tag').textContent=(window.MOSAIC_CATALOG?.works?.length||0)+' public-domain artworks';

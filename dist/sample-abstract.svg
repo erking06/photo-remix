@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<title>Abstract planet illustration</title>
+<defs>
+ <linearGradient id="ocean" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6fe2cf"/><stop offset=".4" stop-color="#2e9da8"/><stop offset="1" stop-color="#1a4e86"/></linearGradient>
+ <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe3a0"/><stop offset=".55" stop-color="#f39c49"/><stop offset="1" stop-color="#c95a45"/></linearGradient>
+ <clipPath id="planet"><circle cx="512" cy="500" r="300"/></clipPath>
+</defs>
+<rect width="1024" height="1024" fill="#ffffff"/>
+<!-- A purely nonhuman, original abstract graphic. -->
+<g transform="rotate(-22 512 512)">
+ <ellipse cx="512" cy="520" rx="440" ry="123" fill="none" stroke="#25344e" stroke-width="58"/>
+ <ellipse cx="512" cy="520" rx="440" ry="123" fill="none" stroke="url(#ring)" stroke-width="41"/>
+</g>
+<circle cx="512" cy="500" r="300" fill="url(#ocean)" stroke="#21344d" stroke-width="15"/>
+<g clip-path="url(#planet)">
+ <path d="M171 451Q333 342 481 402T867 444L888 573Q697 513 540 527T148 635Z" fill="#f6c56a"/>
+ <path d="M176 582Q368 501 533 551T856 564L857 615Q641 583 525 650T176 695Z" fill="#ee8253"/>
+ <path d="M160 705Q348 594 510 667T869 692V880H160Z" fill="#235785"/>
+ <path d="M221 255Q417 321 534 283T796 342L820 398Q642 350 527 364T193 317Z" fill="#59d6b7" opacity=".85"/>
+ <path d="M291 266Q360 218 452 214" fill="none" stroke="#d6fff3" stroke-width="18" stroke-linecap="round" opacity=".82"/>
+ <circle cx="595" cy="352" r="32" fill="#e9f5d7" opacity=".65"/>
+ <circle cx="646" cy="387" r="14" fill="#e9f5d7" opacity=".45"/>
+</g>
+<g transform="rotate(-22 512 512)">
+ <path d="M72 520a440 123 0 0 0 880 0" fill="none" stroke="#25344e" stroke-width="58"/>
+ <path d="M72 520a440 123 0 0 0 880 0" fill="none" stroke="url(#ring)" stroke-width="41"/>
+ <path d="M96 550a420 98 0 0 0 832 0" fill="none" stroke="#ffedb0" stroke-width="7" opacity=".55"/>
+</g>
+<path d="M802 203v77m-38.5-38.5h77M182 746v52m-26-26h52" stroke="#25344e" stroke-width="12" stroke-linecap="round"/>
+<circle cx="204" cy="235" r="16" fill="#e3a74c"/>
+<circle cx="862" cy="765" r="22" fill="#37a6ab"/>
+</svg>
