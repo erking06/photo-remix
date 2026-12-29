@@ -8,14 +8,14 @@ Upload a photo, choose a look, and download a 1024 × 1024 PNG. Everything is pr
 
 ## Looks
 
-| Comic | Pixel | Mosaic |
-| :---: | :---: | :---: |
-| ![Comic example](dist/examples/abstract-comic-v17.jpg) | ![Pixel example](dist/examples/abstract-pixel-v17.jpg) | ![Mosaic example](dist/examples/abstract-mosaic-v14.jpg) |
-| Illustrated colors and ink | Crisp retro pixel art | Thousands of miniature artworks |
+| Pixel | Mosaic |
+| :---: | :---: |
+| ![Pixel example](dist/examples/abstract-pixel-v17.jpg) | ![Mosaic example](dist/examples/abstract-mosaic-v14.jpg) |
+| Crisp retro pixel art | Thousands of miniature artworks |
 
 ## How it works
 
-- **TensorFlow.js:** helps process images and apply machine learning effects directly in your browser.
+- **TensorFlow.js:** calculates the Pixel color palette and runs optional local machine learning models.
 - **JavaScript:** powers the tool and its interactions.
 - **HTML Canvas:** draws the finished image so you can download it.
 

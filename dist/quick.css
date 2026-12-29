@@ -143,3 +143,6 @@ html[data-theme=dark]{--bg:#11141c;--panel:#191e29;--text:#f0f2f9;--muted:#aeb9c
 .photo-options{margin-top:13px}
 
 .analytics-privacy{display:flex;align-items:center;gap:.5rem;margin-top:.65rem;font-size:.88rem;line-height:1.4}.analytics-privacy input{accent-color:#6378d7}
+
+/* Two equally weighted looks, centered on desktop and mobile. */
+.look-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:286px;margin-inline:auto}
