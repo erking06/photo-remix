@@ -13,9 +13,10 @@
  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
  const pause=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
  let models=null,loading=null,image=null,face=null,crop=null,base=null,originalPixels=null,alpha=null,background='pearl',version=0,view='edited',timer=null,processing=false,valid=false;
- const say=(s,type='')=>{$('hs-status').textContent=s;$('hs-status').dataset.type=type};
- function busy(s){processing=!!s;$('hs-processing').hidden=!s;if(s)$('hs-progress-msg').textContent=s;download.disabled=processing||!valid;fileInput.disabled=false;for(const id of edits)$(id).disabled=processing||!face}
- function invalidate(){valid=false;download.disabled=true;result.hidden=true;$('hs-placeholder').hidden=false;$('hs-original').disabled=true;$('hs-edited').disabled=true;alpha=null;originalPixels=null}
+ const notify=()=>window.dispatchEvent(new Event('portrait:state'));
+ const say=(s,type='')=>{$('hs-status').textContent=s;$('hs-status').dataset.type=type;notify()};
+ function busy(s){processing=!!s;$('hs-processing').hidden=!s;if(s)$('hs-progress-msg').textContent=s;download.disabled=processing||!valid;fileInput.disabled=false;for(const id of edits)$(id).disabled=processing||!face;notify()}
+ function invalidate(){valid=false;download.disabled=true;result.hidden=true;$('hs-placeholder').hidden=false;$('hs-original').disabled=true;$('hs-edited').disabled=true;alpha=null;originalPixels=null;notify()}
  function check(id,value){$(id).textContent=value}
  function setView(v){view=v;$('hs-edited').setAttribute('aria-pressed',String(v==='edited'));$('hs-original').setAttribute('aria-pressed',String(v==='original'));if(valid)paint()}
  const script=src=>new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=()=>reject(new Error('A local model runtime file could not load.'));document.head.append(s)});
@@ -77,7 +78,7 @@
    const g=src.getContext('2d'),s=Math.min(400/image.width,400/image.height),x=(400-image.width*s)*.5,y=(400-image.height*s)*.5;
    g.fillStyle='#edf1f0';g.fillRect(0,0,400,400);g.drawImage(image,x,y,image.width*s,image.height*s);
    if(crop){g.save();g.fillStyle='#141e218a';g.beginPath();g.rect(x,y,image.width*s,image.height*s);g.rect(x+crop.x*s,y+crop.y*s,crop.size*s,crop.size*s);g.fill('evenodd');g.lineWidth=3;g.strokeStyle='#fff';g.strokeRect(x+crop.x*s+.5,y+crop.y*s+.5,crop.size*s-1,crop.size*s-1);g.restore()}
-   $('hs-source-wrap').hidden=false;$('hs-source-label').textContent=image.width+' × '+image.height+' source · square crop guide';
+   $('hs-source-wrap').hidden=false;$('hs-source-label').textContent='Your original';
  }
  function extract(c,size){
    const canvas=cnv(size),ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.imageSmoothingQuality='high';ctx.drawImage(image,c.x,c.y,c.size,c.size,0,0,size,size);return canvas;
@@ -164,7 +165,7 @@
      result.hidden=false;$('hs-placeholder').hidden=true;$('hs-edited').disabled=false;$('hs-original').disabled=false;$('hs-edited').setAttribute('aria-pressed','true');$('hs-original').setAttribute('aria-pressed','false');
      check('hs-mask-check','Subject found');check('hs-native-check',Math.round(crop.size)+' px');busy('');
      const native=Math.round(crop.size),warn=native<800?' Source crop is '+native+' px, so the PNG is upscaled; detail is limited.':'';
-     say('Preview ready · '+m.backend.toUpperCase()+' · Inspect edges and framing before export.'+warn,warn?'warn':'');
+     say('Ready to download.'+warn,warn?'warn':'');
    }catch(e){if(token!==version)return;invalidate();busy('');check('hs-mask-check','Not reliable');say(e.message||'Could not prepare the portrait. Choose another photo.','error')}
  }
  async function open(file){
@@ -201,5 +202,6 @@
    // Export always the edited composition, regardless of before/after view.
    paint(true);result.toBlob(blob=>{if(view==='original')paint();if(!blob){say('Could not export PNG. Please try a different browser.','error');return}const url=URL.createObjectURL(blob),a=document.createElement('a');a.download='portrait-remix-headshot.png';a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)},'image/png');
  });
+ window.PortraitLab={loadFile:async(file)=>{if(processing)throw Error('Wait for the current photo to finish.');await open(file);if(!valid)throw Error($('hs-status').textContent)},getState:()=>({busy:processing,ready:!!image,hasResult:valid,demo:false,timing:null,status:processing?$('hs-progress-msg').textContent:$('hs-status').textContent,error:$('hs-status').dataset.type==='error'})};
  labels();
 })();

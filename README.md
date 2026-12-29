@@ -62,7 +62,7 @@ TensorFlow.js is the main technology I'm learning. It is a tool for working with
 
 ## How do you use it?
 
-**Regular users:** open the website in a browser, choose an image, and download the result. No Terminal, API key, subscription or software installation is needed. A public web demo is planned once testing is complete.
+**Regular users:** open the website in a browser, choose a tool from the homepage, upload a photo, and download the result. The FAQ contains all technical explanations and optional learning activities. No Terminal, API key, subscription or software installation is needed. A public web demo is planned once testing is complete.
 
 <details>
 <summary><strong>For developers: run the source code on your own computer</strong></summary>
