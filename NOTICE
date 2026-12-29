@@ -2,7 +2,7 @@ TensorFlow.js v4.22.0, Apache License 2.0
 Copyright Google / TensorFlow.js contributors.
 Source: https://github.com/tensorflow/tfjs
 Package: https://www.npmjs.com/package/@tensorflow/tfjs/v/4.22.0
-The Apache License 2.0 is included at ../models/LICENSE.
+The Apache License 2.0 is included at dist/models/LICENSE.
 
 Neural style-transfer checkpoint files: Copyright 2018 Reiichiro Nakano and upstream Magenta contributors.
 Source: https://github.com/reiinakano/arbitrary-image-stylization-tfjs
@@ -18,3 +18,9 @@ Model files are unchanged. Photo Remix contains independently authored applicati
 TensorFlow.js WASM backend v4.22.0 (Apache-2.0), Copyright 2024 Google LLC; source https://github.com/tensorflow/tfjs/tree/master/tfjs-backend-wasm. Runtime WASM/JS bytes from the official npm package.
 
 Historical demo assets: the former headshot-preview.jpg depicts astronaut Eileen Collins, derived from scikit-image's public-domain NASA sample photograph (https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut). Historic graphic previews are renders of the original programmatic synthetic sample.svg. No personal test portraits were included.
+
+Additional asset and model credits:
+- MediaPipe segmentation: dist/avatar-models/NOTICE.txt
+- Art Institute of Chicago public-domain mosaics: dist/mosaic-credits.json
+- Original graphic identity and font outlines: dist/brand/NOTICE.txt
+- Bundled style transfer and runtime notices: dist/vendor/NOTICE.txt

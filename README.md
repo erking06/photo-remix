@@ -36,10 +36,4 @@ Open [localhost:8000](http://localhost:8000). Analytics is disabled in local cop
 
 </details>
 
-## License and credits
-
-Original source: [Apache-2.0](LICENSE).
-
-- [TensorFlow.js](https://www.tensorflow.org/js), [style-transfer models](dist/vendor/NOTICE.txt), and [MediaPipe segmentation](dist/avatar-models/NOTICE.txt)
-- [Art Institute of Chicago public-domain artwork](dist/mosaic-credits.json)
-- Original [brand assets](dist/brand/NOTICE.txt)
+**License:** [Apache-2.0](LICENSE) · [Credits](NOTICE)
