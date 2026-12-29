@@ -1,12 +1,68 @@
 # Portrait Remix
 
-An experimental, browser-local image project to learn machine learning by building useful things.
+**A portrait toolkit and a practical way to learn machine learning.**
 
-Upload a portrait, choose an artistic reference, and see what a pretrained neural network can do. Or turn the same portrait into a mosaic of tiny artwork images.
+Choose a photo and turn it into artwork or a mosaic made from thousands of tiny pictures. Everything happens in your browser, on your own device.
 
-**No paid inference API. No tokens. No image uploads to a server.** The browser downloads the code and model assets, then runs them locally. Performance varies by device.
+I'm building this as a hands-on learning project. The goal is to understand how machine learning works by making something useful, not simply calling an AI service.
 
-## Try it locally
+> **Work in progress.** The demo and repository are private while I test the results. I plan to release the source openly when the project is ready.
+
+## What can you do?
+
+- **Style transfer:** give a portrait the colors, texture and appearance of another image.
+- **Mosaic:** rebuild a portrait from 4,096 miniature artworks.
+- **Learn:** see how an image becomes numbers and explore what a machine-learning model does.
+- **Train a model:** watch a tiny model learn a simple pattern from examples.
+
+## How does it work?
+
+### Style transfer (machine learning)
+
+Imagine showing a painter a photo of you and a painting, then asking the painter to redraw your photo using the painting's colors and textures.
+
+1. You choose a portrait and a reference image.
+2. The computer converts both pictures into numbers so it can work with them. These organized groups of numbers are called **tensors**.
+3. One existing machine-learning model examines the reference and summarizes its visual style using 100 numbers. A second model uses that summary to transform your portrait.
+4. You choose how strong the style should be and download the result.
+
+The models have already learned visual patterns from other images. Using a trained model on a new picture is called **inference**. Portrait Remix uses existing models, rather than training its own portrait generator.
+
+### Mosaic (not machine learning)
+
+Think of a giant picture made out of tiny photographs.
+
+1. The app divides your portrait into 4,096 small squares.
+2. For each square, it finds an artwork from a collection of 374 public-domain images with similar colors.
+3. It places those artworks together, balances repeated images, and adjusts the colors so the larger picture resembles your portrait.
+
+This uses ordinary image-processing rules. It doesn't need a trained AI model.
+
+### Training lab (how a model learns)
+
+In the training lab, you can give a small model examples of a simple math pattern. It starts with imperfect guesses, measures how wrong they are, and adjusts itself to improve.
+
+That's **training**. After training, the model can make a prediction on a number it has never seen before. This exercise helps explain the difference between teaching a model and using one.
+
+## What did I build this with?
+
+| Technology | What it does |
+| --- | --- |
+| [TensorFlow.js](https://www.tensorflow.org/js) | An open-source library for running and training machine-learning models in a browser. |
+| JavaScript | Connects the controls, images and models together. |
+| HTML Canvas | Lets the browser edit pictures, build the mosaic and export images. |
+| WebAssembly (WASM) | Helps run the model's calculations efficiently on your device. |
+
+TensorFlow.js is the main technology I'm learning. It is a tool for working with models, not an AI model itself.
+
+## How do you use it?
+
+**Regular users:** open the website in a browser, choose an image, and download the result. No Terminal, API key, subscription or software installation is needed. A public web demo is planned once testing is complete.
+
+<details>
+<summary><strong>For developers: run the source code on your own computer</strong></summary>
+
+You need Git and Python 3. Open Terminal and run these three commands:
 
 ```bash
 git clone https://github.com/erking06/portrait-remix.git
@@ -14,63 +70,23 @@ cd portrait-remix
 python3 -m http.server 8000 --directory dist
 ```
 
-Open [http://localhost:8000](http://localhost:8000). No npm installation, API key, or account is needed. A local HTTP server is necessary for the bundled model files. Select **Create**, **Learn**, **Experiments**, **Train a model**, or **Mosaic**.
+Then open [localhost:8000](http://localhost:8000) in your browser. The small local server delivers the model files to the browser; the photo is still processed on your own device. No npm install or paid API is required. Repository access is required while it is private.
 
-## What is happening?
+</details>
 
-### Style transfer — machine learning
+## Why is it experimental?
 
-```
-Portrait ──→ normalized image tensor ─────────┐
-                                              ├──→ transformer network ──→ result
-Style reference ──→ style predictor (100 numbers) ─┘
-```
+Not every photograph or style reference will produce attractive results. The neural model processes images at 256 or 384 pixels, then enlarges the downloaded image to 1024 pixels. Devices vary in speed, and mobile compatibility still needs more testing.
 
-A pretrained style predictor represents the reference with 100 numbers. A second network takes the portrait and the interpolated style representation to stylize the image. TensorFlow.js runs both models in the browser. The original models were trained by the upstream researchers, not by this project. Style strength controls interpolation. Optional detail preservation is traditional post-processing; turn it off to inspect the raw model output.
+Your photos remain in your browser's memory and are not used to train a model. The app downloads its code, models and artwork files to your device so it can do the work locally.
 
-The experimental result depends on the image and reference and sometimes looks worse than the original. Native model inference is at 256 or 384 pixels. The PNG is upscaled to 1024 pixels.
+## Learn alongside the project
 
-### Training lab — learning from data
-
-A separate one-neuron model learns the relation y = 2x + 1 from synthetic pairs. Start from initialized weights, change epochs or learning rate, observe the loss and held-out error, and run inference on a new x. This is real TensorFlow.js training, not a simulated animation.
-
-### Mosaic — traditional image processing, not ML
-
-The portrait becomes a 64×64 grid. Each square gets a color-matched image from 374 curated public-domain artworks. The algorithm penalizes reuse and prevents local repetition, then grades tile colors to preserve the overall portrait. The result reports measured reuse and number of distinct artworks.
-
-## Technology and structure
-
-- **TensorFlow.js** 4.22.0: load pretrained models, process tensors, inference and toy model training.
-- **JavaScript + HTML Canvas**: crop, process pixels, build mosaics and export PNG files.
-- **WASM**: portrait model backend; CPU for the small training example.
-- **Static browser application**: no backend, database or hosted inference server.
-
-```
-dist/
-  index.html          # style transfer and lessons
-  lab.js              # tensors, inference, experiment history
-  neural.js           # load bundled pretrained model graphs
-  train.html / train.js
-  mosaic.html         # one-photo mosaic studio
-  mosaic.js           # tile search and color grading
-  mosaic-credits.json # individual public-domain source records
-  models/             # pretrained graph models and license
-  vendor/             # TensorFlow.js + WASM and notices
-scripts/              # optional build-time collection preparation
-LEARNING.md           # practical learning exercises
-```
-
-## Why build this?
-
-This is a learning-by-building project. The goal is to understand what happens between uploading an image and receiving a model prediction, not to claim to have trained an advanced image generator. See [LEARNING.md](LEARNING.md) for five experiments to work through: pixels and tensors, inference, strength, performance, and training. Development is AI-assisted and the implementation is open for inspection.
+The [learning guide](LEARNING.md) contains five small experiments covering images as numbers, inference, style strength, measuring performance, and training a model. Development is AI-assisted; the point is to work through the concepts and understand the code personally.
 
 ## Credits and license
 
-- [Reiichiro Nakano's arbitrary image stylization project](https://github.com/reiinakano/arbitrary-image-stylization-tfjs) and the underlying Google Magenta work: the pretrained model assets, Apache 2.0. This is an independent educational app inspired by that project; not affiliated with the authors.
-- [TensorFlow.js](https://www.tensorflow.org/js) and its WASM backend: Apache 2.0; bundled runtime and model notices are in `dist/vendor/NOTICE.txt` and `dist/models/LICENSE`.
-- [Art Institute of Chicago's public-domain collection](https://api.artic.edu/docs/): curated artwork thumbnail sources are recorded in `dist/mosaic-credits.json` and `dist/reference/credits.json`.
-- Original application code is licensed under [Apache-2.0](LICENSE). Third-party files retain their applicable notices. The public repository deliberately excludes the separately licensed UI components used in the private owner preview.
-
-## Limitations
-
-This is experimental. It has been tested in a Chromium browser using synthetic images and privately tested with an authorized cartoon headshot; those personal test images are not included. Mobile-device performance, artistic quality across a broad image set, and every browser are not yet verified. Browser memory and setup vary. The tool does not store or send your personal photos, and does not use your photos for model training.
+- The pretrained style-transfer models come from [Reiichiro Nakano's open-source project](https://github.com/reiinakano/arbitrary-image-stylization-tfjs), based on Google Magenta research. This project is independent and does not claim to have trained those models.
+- [TensorFlow.js](https://www.tensorflow.org/js) and the models are licensed under Apache 2.0. See [model notices](dist/vendor/NOTICE.txt).
+- The mosaic includes verified public-domain artworks from the [Art Institute of Chicago](https://api.artic.edu/docs/). See [individual sources](dist/mosaic-credits.json).
+- Original application code is licensed under [Apache-2.0](LICENSE). Separately licensed private-preview UI components and personal test images are not included in this repository.
