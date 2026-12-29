@@ -26,3 +26,8 @@ html[data-theme=dark]{color-scheme:dark;--bg:#101217;--panel:#1a1e26;--text:#f1f
 /* Two highly focused avatar choices */
 .look-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .look-grid img{max-height:132px}
+
+/* v13: single focused workspace */
+.photo-intro{margin-bottom:24px}.photo-intro h1{letter-spacing:-1.7px}.look-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.look-grid img{max-height:none}.look-grid span{font-size:13px;padding:5px 4px;text-align:center}.look-grid button{border-radius:10px;padding:4px}.photo-options .custom-style{position:relative;justify-content:flex-start;margin-top:12px;cursor:pointer}.photo-options .custom-style input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}.photo-intro p{margin-bottom:0}@media(max-width:570px){.photo-intro{margin-bottom:14px}.look-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.result-buttons button:disabled{opacity:1!important;background:var(--panel)!important;color:var(--muted)!important;border:1px solid var(--line)!important}
+.look-grid button:focus-visible,.photo-header a:focus-visible,.photo-header button:focus-visible,.result-buttons button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}

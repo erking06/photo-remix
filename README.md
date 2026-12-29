@@ -10,7 +10,7 @@ I'm building this as a hands-on learning project. The goal is to understand how 
 
 ## What can you do?
 
-- **Graphic avatars:** Comic and Pixel. TensorFlow.js calculates colors, smoothing, and edges. A pretrained MediaPipe person segmentation model helps isolate the subject for the graphic background when confidence is high. The graphic finishes are deterministic image processing. Comic renders at 1024px; Pixel uses a fine 128 × 128 grid.
+- **Graphic avatars:** Comic and Pixel. TensorFlow.js calculates colors, smoothing, and edges. A pretrained MediaPipe person segmentation model helps isolate the subject for the graphic background when confidence is high. The graphic finishes are deterministic image processing. Comic renders at 1024px; Pixel uses a fine 160 × 160 grid.
 - **Custom AI style transfer:** use pretrained models to give a portrait the appearance of a reference image.
 - **Mosaic:** rebuild a portrait from 4,096 miniature artworks.
 - **Learn:** see how an image becomes numbers and explore what a machine-learning model does.
@@ -58,7 +58,7 @@ TensorFlow.js is the main technology I'm learning. It is a tool for working with
 
 ## How do you use it?
 
-**Regular users:** open the website in a browser, choose a tool from the homepage, upload a photo, and download the result. The FAQ contains all technical explanations and optional learning activities. No Terminal, API key, subscription or software installation is needed. A public web demo is planned once testing is complete.
+**Regular users:** open the website in a browser, upload one photo, select Comic, Pixel, or Mosaic, and download the result. Switch looks without uploading again. The FAQ contains all technical explanations and optional learning activities. No Terminal, API key, subscription or software installation is needed. A public web demo is planned once testing is complete.
 
 <details>
 <summary><strong>For developers: run the source code on your own computer</strong></summary>

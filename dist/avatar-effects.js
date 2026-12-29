@@ -44,7 +44,7 @@ function backdropAt(id,x,y,n){
  const dx=(x-n*.50)/n,dy=(y-n*.48)/n,dist=Math.sqrt(dx*dx+dy*dy);
  if(id==='pixel')return dist<.458?[112,202,188]:[49,89,119];
  const ring=dist>.408&&dist<.419,inside=dist<.408;
- const base=ring?[248,244,220]:inside?[247,213,138]:[30,77,92];
+ const base=ring?[249,245,223]:inside?[250,220,147]:[26,71,89];
  const rays=Math.cos(Math.atan2(dy,dx)*18),dotX=(x%18)-9,dotY=(y%18)-9;
  let shade=inside?1-(dist/.408)*.045:1+(rays>0?.065:-.035);
  if(!ring&&dotX*dotX+dotY*dotY<(inside?3.3:7.0))shade*=inside?.935:.83;
@@ -53,7 +53,7 @@ function backdropAt(id,x,y,n){
 function outputImage(c,data){c.getContext('2d').putImageData(data,0,0);return c}
 async function makeGraphicAvatar(source,id,strength=1,report=()=>{}){
  await ensureAvatarRuntime(report);
- const n=id==='pixel'?128:1024, input=avatarCanvas(n);cropTo(input,source);const ctx=input.getContext('2d',{willReadFrequently:true}),raw=ctx.getImageData(0,0,n,n),d=raw.data;const bg=connectedLight(d,n);const matte=bg?null:await portraitMatte(source,n,report);
+ const n=id==='pixel'?160:1024, input=avatarCanvas(n);cropTo(input,source);const ctx=input.getContext('2d',{willReadFrequently:true}),raw=ctx.getImageData(0,0,n,n),d=raw.data;const bg=connectedLight(d,n);const matte=bg?null:await portraitMatte(source,n,report);
  report('Creating your avatar…');
  // Compute local contrast, blurred colors and edge strengths directly from image tensors.
  const [soft,edges]=tf.tidy(()=>{
@@ -74,23 +74,34 @@ async function makeGraphicAvatar(source,id,strength=1,report=()=>{}){
    const r=mix(d[k],colors[j]*255,sm),g=mix(d[k+1],colors[j+1]*255,sm),b=mix(d[k+2],colors[j+2]*255,sm);
    let l=luminance(r,g,b)/255,v;
    if(id==='pixel'){
-    // 128x128 exactly, so each block is 8 pixels in a 1024 PNG.
+    // 160x160 grid, about 20% finer than the prior 128 grid.
     const lc=cap(l*1.065-.025,0,1),s=1.12;
     v=[r,g,b].map(c=>cap(Math.round(cap((c-l*255)*s+lc*255)/17)*17));
 
    }else{
     // Sharper comic ink, rich but natural colors, and subtle cel-style shading.
     // Already illustrated faces have no extra dot texture and retain their line work.
-    const t=cap((l-.035)*1.07,0,1),steps=bg?14:10,q=Math.round(t*steps)/steps;
-    const lum0=l*255,contrast=mix(t,q,bg ? .40 : .76)*248+3;
-    v=[r,g,b].map(c=>cap((c-lum0)*1.13+contrast));
-    const outlines=cap((e-.27)*.95,0,.52);
-    v=v.map((c,k)=>mix(c,[24,26,33][k],outlines));
+    const t=cap((l-.035)*1.07,0,1),steps=bg?10:9,q=Math.round(t*steps)/steps;
+    const lum0=l*255,contrast=mix(t,q,bg ? .58 : .76)*248+3;
+    v=[r,g,b].map(c=>cap((c-lum0)*1.20+contrast));
+    const outlines=cap((e-.22)*1.05,0,.58);
+    v=v.map((c,k)=>mix(c,[24,24,36][k],outlines));
    }
    // Replace only confident background pixels and avoid white matte fringes.
    let a=bg?.[i]?0:matte?matte[i]:1;
    if(bg&&!bg[i]&&a===1){const isEdge=(x>0&&bg[i-1])||(x<n-1&&bg[i+1])||(y>0&&bg[i-n])||(y<n-1&&bg[i+n]);if(isEdge&&Math.min(d[k],d[k+1],d[k+2])>165){a=cap((255-Math.min(d[k],d[k+1],d[k+2]))/90,0,1);}}
-   if(a<1){const b=backdropAt(id,x,y,n);v=v.map((c,j)=>mix(b[j],c,a))}
+   if(a<1){
+    let b=backdropAt(id,x,y,n);
+    if(id==='comic'&&(bg||matte)){
+      const fg=(xx,yy)=>{if(xx<0||xx>=n||yy<0||yy>=n)return 0;const q=yy*n+xx;return bg?1-bg[q]:matte[q]};
+      // A narrow illustrated silhouette stroke and offset deep-blue print shadow.
+      const stroke=Math.max(fg(x-3,y),fg(x+3,y),fg(x,y-3),fg(x,y+3),fg(x-2,y-2),fg(x+2,y+2));
+      const shadow=fg(x-11,y-13);
+      if(shadow>.6)b=b.map((c,j)=>mix(c,[34,52,60][j],.52*shadow));
+      if(stroke>.65)b=b.map((c,j)=>mix(c,[32,35,43][j],.70*stroke));
+    }
+    v=v.map((c,j)=>mix(b[j],c,a))
+   }
    const amount=strength;
    for(let c=0;c<3;c++)o[k+c]=cap(mix(d[k+c],v[c],amount));o[k+3]=255;
   }
