@@ -2,7 +2,7 @@
 
 **A portrait toolkit and a practical way to learn machine learning.**
 
-Choose a photo and turn it into artwork or a mosaic made from thousands of tiny pictures. Everything happens in your browser, on your own device.
+Choose a photo and turn it into artwork, a mosaic made from thousands of tiny pictures, or a simple headshot with a neutral background. Everything happens in your browser, on your own device.
 
 I'm building this as a hands-on learning project. The goal is to understand how machine learning works by making something useful, not simply calling an AI service.
 
@@ -12,6 +12,7 @@ I'm building this as a hands-on learning project. The goal is to understand how 
 
 - **Style transfer:** give a portrait the colors, texture and appearance of another image.
 - **Mosaic:** rebuild a portrait from 4,096 miniature artworks.
+- **Headshot (experimental):** frame a real photo and replace its background.
 - **Learn:** see how an image becomes numbers and explore what a machine-learning model does.
 - **Train a model:** watch a tiny model learn a simple pattern from examples.
 
@@ -37,6 +38,10 @@ Think of a giant picture made out of tiny photographs.
 3. It places those artworks together, balances repeated images, and adjusts the colors so the larger picture resembles your portrait.
 
 This uses ordinary image-processing rules. It doesn't need a trained AI model.
+
+### Headshot editor (machine learning + image processing)
+
+A face-detection model finds the face so the app can suggest a crop. A second model separates the person from the background. The browser keeps the real photo and replaces only the background; you can adjust the brightness and framing. No new face, pose or outfit is generated. This works best with a clear, well-lit portrait.
 
 ### Training lab (how a model learns)
 
@@ -88,5 +93,6 @@ The [learning guide](LEARNING.md) contains five small experiments covering image
 
 - The pretrained style-transfer models come from [Reiichiro Nakano's open-source project](https://github.com/reiinakano/arbitrary-image-stylization-tfjs), based on Google Magenta research. This project is independent and does not claim to have trained those models.
 - [TensorFlow.js](https://www.tensorflow.org/js) and the models are licensed under Apache 2.0. See [model notices](dist/vendor/NOTICE.txt).
+- The headshot uses Google MediaPipe [face detection and person segmentation models](dist/headshot-models/NOTICE.txt), both Apache 2.0.
 - The mosaic includes verified public-domain artworks from the [Art Institute of Chicago](https://api.artic.edu/docs/). See [individual sources](dist/mosaic-credits.json).
 - Original application code is licensed under [Apache-2.0](LICENSE). Separately licensed private-preview UI components and personal test images are not included in this repository.

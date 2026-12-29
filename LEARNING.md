@@ -20,3 +20,6 @@ This is a small local-browser ML project. The two portrait graph models were pre
 - TensorFlow.js: https://www.tensorflow.org/js/guide
 - Pretrained arbitrary style transfer: https://github.com/reiinakano/arbitrary-image-stylization-tfjs
 - Artifact/source notices: dist/vendor/NOTICE.txt, dist/models/LICENSE, dist/reference/credits.json, dist/mosaic-credits.json
+
+## Bonus: headshot editor
+Open headshot.html and try a clear portrait you own. **Face detection** finds where the face appears; it does not identify the person. **Person segmentation** marks which pixels belong to the person so the browser can preserve those pixels and replace the background. Inspect the before/after and try another background. Write down where the model does well and where it fails (hair, lighting, clutter). This is a practical example of using pretrained computer vision models for inference, then ordinary image processing for the final composition.
