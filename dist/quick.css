@@ -22,3 +22,7 @@ html[data-theme=dark]{color-scheme:dark;--bg:#101217;--panel:#1a1e26;--text:#f1f
 .look-grid img{height:auto;aspect-ratio:1;object-fit:cover;object-position:center}
 .look-grid span{line-height:1.25}
 @media(max-width:800px){.look-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Two highly focused avatar choices */
+.look-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.look-grid img{max-height:132px}

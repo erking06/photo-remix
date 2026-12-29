@@ -10,7 +10,7 @@ I'm building this as a hands-on learning project. The goal is to understand how 
 
 ## What can you do?
 
-- **Graphic avatars:** Comic, Pixel, Retro Print, Neon, and Ink. TensorFlow.js calculates colors, smoothing, and edges; the effects are deterministic image processing.
+- **Graphic avatars:** Comic and Pixel. TensorFlow.js calculates colors, smoothing, and edges. A pretrained MediaPipe person segmentation model helps isolate the subject for the graphic background when confidence is high. The graphic finishes are deterministic image processing. Comic renders at 1024px; Pixel uses a fine 128 × 128 grid.
 - **Custom AI style transfer:** use pretrained models to give a portrait the appearance of a reference image.
 - **Mosaic:** rebuild a portrait from 4,096 miniature artworks.
 - **Learn:** see how an image becomes numbers and explore what a machine-learning model does.
@@ -89,5 +89,6 @@ The [learning guide](LEARNING.md) contains five small experiments covering image
 
 - The pretrained style-transfer models come from [Reiichiro Nakano's open-source project](https://github.com/reiinakano/arbitrary-image-stylization-tfjs), based on Google Magenta research. This project is independent and does not claim to have trained those models.
 - [TensorFlow.js](https://www.tensorflow.org/js) and the models are licensed under Apache 2.0. See [model notices](dist/vendor/NOTICE.txt).
+- The MediaPipe Selfie Segmentation model is licensed under Apache 2.0; see [model notice](dist/avatar-models/NOTICE.txt).
 - The mosaic includes verified public-domain artworks from the [Art Institute of Chicago](https://api.artic.edu/docs/). See [individual sources](dist/mosaic-credits.json).
 - Original application code is licensed under [Apache-2.0](LICENSE). Separately licensed private-preview UI components and personal test images are not included in this repository.

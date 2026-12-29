@@ -1,0 +1,10 @@
+MediaPipe Selfie Segmentation — general, TF.js version 1
+Unmodified GraphModel and weights published by MediaPipe (Google LLC).
+Kaggle model version ID 889; Apache-2.0. See LICENSE.
+Registry: https://www.kaggle.com/models/mediapipe/selfie-segmentation/TfJs/general
+Original distribution: https://tfhub.dev/mediapipe/tfjs-model/selfie_segmentation/general/1
+Model assets are used for optional local portrait backdrop separation in Comic and Pixel.
+No face identification or photo upload.
+SHA-256:
+a20335f8a7fc4aa51d4911252611344c4c240dfd10a3ea2a99e1285e27b338cb group1-shard1of1.bin
+5e565b8b98f68cbab0a2647dee1141a9f6d6c2216800888bda1ff84e8e29bcc6 model.json
