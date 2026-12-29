@@ -1,0 +1,18 @@
+TensorFlow.js v4.22.0, Apache License 2.0
+Copyright Google / TensorFlow.js contributors.
+Source: https://github.com/tensorflow/tfjs
+Package: https://www.npmjs.com/package/@tensorflow/tfjs/v/4.22.0
+The Apache License 2.0 is included at ../models/LICENSE.
+
+Neural style-transfer checkpoint files: Copyright 2018 Reiichiro Nakano and upstream Magenta contributors.
+Source: https://github.com/reiinakano/arbitrary-image-stylization-tfjs
+Repository license: Apache License 2.0. Model architecture described by Ghiasi et al., "Exploring the structure of a real-time, arbitrary neural artistic stylization network" (2017), ported by Reiichiro Nakano.
+Model asset Git blob SHAs verified at retrieval:
+851cf3efd89ee07c2e45470b274760cce757cc6d
+de14193721673288d1596292528a80bb6758c6ef
+dd36f71344c2f891af02a40c01ad00bdb56bb2e7
+37e54423f06f345655a060d88a5aa51a6f3017df
+e82da2277a69508956b91c4450dc6713ff4343dc
+a72154dc0357def4cab448d5d756f2f1f9860b30
+Model files are unchanged. Portrait Remix contains independently authored application code and original programmatic style reference artwork.
+TensorFlow.js WASM backend v4.22.0 (Apache-2.0), Copyright 2024 Google LLC; source https://github.com/tensorflow/tfjs/tree/master/tfjs-backend-wasm. Runtime WASM/JS bytes from the official npm package.

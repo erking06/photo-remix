@@ -1,0 +1,41 @@
+[
+  {
+    "id": "expressive",
+    "name": "Water Lilies",
+    "artist": "Claude Monet",
+    "url": "https://www.artic.edu/artworks/16568",
+    "license": "CC0 / Art Institute of Chicago public domain",
+    "asset": "reference/expressive.jpg"
+  },
+  {
+    "id": "classic",
+    "name": "Paris Street; Rainy Day",
+    "artist": "Gustave Caillebotte",
+    "url": "https://www.artic.edu/artworks/20684",
+    "license": "CC0 / Art Institute of Chicago public domain",
+    "asset": "reference/classic.jpg"
+  },
+  {
+    "id": "soft",
+    "name": "Poppy Field (Giverny)",
+    "artist": "Claude Monet",
+    "url": "https://www.artic.edu/artworks/4783",
+    "license": "CC0 / Art Institute of Chicago public domain",
+    "asset": "reference/soft.jpg"
+  },
+  {
+    "id": "stilllife",
+    "name": "Magnolias on Light Blue Velvet Cloth",
+    "artist": "Martin Johnson Heade",
+    "url": "https://www.artic.edu/artworks/100829",
+    "license": "CC0 / Art Institute of Chicago public domain",
+    "asset": "reference/stilllife.jpg"
+  },
+  {
+    "id": "warm",
+    "name": "Warm brushwork",
+    "artist": "Portrait Remix original reference",
+    "license": "Original programmatic artwork",
+    "asset": "reference/warm.jpg"
+  }
+]

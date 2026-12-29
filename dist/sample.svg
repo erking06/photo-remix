@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#9aa69d"/><stop offset="1" stop-color="#263a3c"/></linearGradient><linearGradient id="skin" x1="0" x2="1" y2="0.7"><stop stop-color="#c77f53"/><stop offset=".5" stop-color="#9f5f42"/><stop offset="1" stop-color="#653c35"/></linearGradient><linearGradient id="shirt" x2="1" y2="1"><stop stop-color="#2b3438"/><stop offset="1" stop-color="#101c29"/></linearGradient></defs>
+<rect width="1024" height="1024" fill="url(#bg)"/>
+<circle cx="480" cy="450" r="377" fill="#edb763" opacity=".18"/>
+<path d="M126 1024 Q150 825 275 792 Q357 771 410 764 L609 762 Q704 778 792 805 Q906 897 934 1024Z" fill="url(#shirt)"/>
+<path d="M410 645 L414 789 Q508 914 618 789 L617 645" fill="#8b513b"/>
+<path d="M414 749 Q514 788 618 729 L618 790 Q515 856 414 789" fill="#543333" opacity=".45"/>
+<path d="M307 365 Q279 270 349 196 Q408 132 509 137 Q650 116 716 212 Q753 274 717 369 L711 554 Q699 667 646 719 Q588 777 517 779 Q433 779 361 719 Q315 662 304 546Z" fill="url(#skin)"/>
+<path d="M309 431 Q266 410 263 458 Q257 522 305 556 L323 546" fill="#a46347"/><path d="M714 432 Q762 418 757 473 Q751 540 710 556 L702 538" fill="#865039"/>
+<path d="M303 360 Q279 279 319 208 Q378 111 492 118 Q631 85 710 190 Q745 235 727 344 Q699 359 690 316 Q659 233 600 222 Q525 263 452 230 Q387 236 342 314 Q340 360 303 360" fill="#201c23"/>
+<g fill="#33282a"><circle cx="350" cy="206" r="43"/><circle cx="403" cy="172" r="48"/><circle cx="462" cy="159" r="43"/><circle cx="516" cy="151" r="47"/><circle cx="583" cy="155" r="48"/><circle cx="650" cy="184" r="49"/><circle cx="690" cy="235" r="42"/></g>
+<path d="M353 372 Q412 337 466 375" fill="none" stroke="#33262a" stroke-width="16" stroke-linecap="round"/><path d="M548 375 Q608 341 666 374" fill="none" stroke="#33262a" stroke-width="16" stroke-linecap="round"/>
+<path d="M351 420 Q408 389 462 419 Q408 452 351 420" fill="#e1c1a3"/><path d="M552 419 Q609 389 663 421 Q612 451 552 419" fill="#e1c1a3"/>
+<circle cx="410" cy="419" r="19" fill="#382927"/><circle cx="610" cy="419" r="19" fill="#382927"/><circle cx="415" cy="414" r="5" fill="#fff9de"/><circle cx="615" cy="414" r="5" fill="#fff9de"/>
+<path d="M500 406 Q479 482 469 510 Q486 533 513 532" fill="none" stroke="#784538" stroke-width="10" stroke-linecap="round"/><path d="M531 515 Q553 520 569 508" fill="none" stroke="#6b3932" stroke-width="8" stroke-linecap="round"/>
+<path d="M416 579 Q511 550 607 579 Q576 620 511 625 Q453 622 416 579" fill="#673a38"/>
+<path d="M438 583 Q512 598 584 583" fill="none" stroke="#d49b84" stroke-width="8" stroke-linecap="round"/>
+<path d="M348 570 Q369 684 426 716 Q507 767 596 720 Q662 686 687 570 Q680 711 621 749 Q515 813 408 743 Q355 705 348 570" fill="#30272a" opacity=".72"/>
+<path d="M410 789 L512 875 L617 789 L672 811 L581 925 L511 902 L443 925 L352 811Z" fill="#455157"/>
+<path d="M116 1024 Q156 894 250 841" stroke="#a2a88f" stroke-width="5" opacity=".3" fill="none"/>
+</svg>
