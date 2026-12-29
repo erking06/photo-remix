@@ -31,3 +31,47 @@ html[data-theme=dark]{color-scheme:dark;--bg:#101217;--panel:#1a1e26;--text:#f1f
 .photo-intro{margin-bottom:24px}.photo-intro h1{letter-spacing:-1.7px}.look-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.look-grid img{max-height:none}.look-grid span{font-size:13px;padding:5px 4px;text-align:center}.look-grid button{border-radius:10px;padding:4px}.photo-options .custom-style{position:relative;justify-content:flex-start;margin-top:12px;cursor:pointer}.photo-options .custom-style input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}.photo-intro p{margin-bottom:0}@media(max-width:570px){.photo-intro{margin-bottom:14px}.look-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .result-buttons button:disabled{opacity:1!important;background:var(--panel)!important;color:var(--muted)!important;border:1px solid var(--line)!important}
 .look-grid button:focus-visible,.photo-header a:focus-visible,.photo-header button:focus-visible,.result-buttons button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+/* Portrait Remix — final product identity and UI refinement. */
+:root{--bg:#f7f8fb;--panel:#ffffff;--text:#192238;--muted:#59667a;--line:#dde2eb;--accent:#4057c8;--accent-soft:#edf0ff}
+html[data-theme=dark]{--bg:#11141c;--panel:#191e29;--text:#f0f2f9;--muted:#aeb9cd;--line:#31394a;--accent:#a7b7ff;--accent-soft:#26324f}
+.photo-header{min-height:67px;padding:14px max(20px,calc((100vw - 1080px)/2));gap:16px;background:var(--panel)}
+[data-theme=dark] .photo-header{background:#161b25}
+.photo-brand{display:inline-flex;align-items:center;gap:9px;line-height:1;flex-shrink:0;letter-spacing:normal}
+.brand-symbol{width:37px;height:37px;display:block;flex-shrink:0}
+.brand-wordmark{display:block;width:184px;height:auto;max-height:30px}
+.brand-dark{display:none}[data-theme=dark] .brand-dark{display:block}[data-theme=dark] .brand-light{display:none}
+.photo-header nav a{font-size:14px;font-weight:650;color:var(--muted);padding:9px 13px}
+.photo-main{padding-top:32px;max-width:1120px}
+.photo-intro{margin-bottom:25px}
+.photo-intro h1{font-size:clamp(31px,4.4vw,43px);letter-spacing:-1.8px;line-height:1.1;font-weight:760}
+.photo-intro p{font-size:16px;color:var(--muted);line-height:1.45;margin-top:8px}
+.photo-workspace{grid-template-columns:minmax(290px,340px) minmax(0,1fr);gap:20px}
+.photo-controls{gap:14px}
+.photo-panel,.photo-result{border-radius:16px;padding:19px;box-shadow:0 2px 10px rgba(25,36,62,.04)}
+.photo-panel h2,.photo-result h2{font-size:16px;font-weight:720}
+.panel-heading,.result-top{margin-bottom:14px}
+.look-grid{gap:9px}
+.look-grid button{border-radius:11px;padding:4px;position:relative;transition:border-color .14s ease,background .14s ease,box-shadow .14s ease}
+.look-grid button:not(:disabled):hover{border-color:var(--accent);box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 25%,transparent)}
+.look-grid button[aria-pressed=true]:after{content:"";position:absolute;right:8px;top:8px;width:15px;height:15px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--panel)}
+.look-grid button[aria-pressed=true]:before{content:"";position:absolute;right:12px;top:12px;z-index:1;width:6px;height:3px;border-left:1.7px solid #fff;border-bottom:1.7px solid #fff;transform:rotate(-45deg)}
+[data-theme=dark] .look-grid button[aria-pressed=true]:before{border-color:#182238}
+.look-grid span{font-size:13px;line-height:1.3;font-weight:650;padding:7px 3px 5px}
+.photo-stage{width:min(100%,520px);border-radius:12px;background:#f1f3f8;border-color:#e3e7ef}
+[data-theme=dark] .photo-stage{background:#121722;border-color:#31394a}
+.empty-result{color:#8290a6;gap:11px}.empty-result strong{font-size:16px;color:var(--text);font-weight:650}.empty-result span{color:var(--muted);font-size:14px}
+.native-upload{min-height:82px;border-radius:10px}
+.result-caption{font-size:13px;color:var(--muted)}
+.photo-footer{border-top:1px solid var(--line);color:var(--muted);margin-top:20px}
+.compact-faq{max-width:740px;padding:50px 23px 16px}
+.compact-faq h1{font-size:clamp(31px,4vw,42px);margin-bottom:22px}
+.compact-faq article{padding:20px 0}
+.compact-faq article h2{font-size:17px;font-weight:700;margin:0 0 7px}
+.compact-faq article p{font-size:16px;line-height:1.55;color:var(--muted)}
+.compact-faq article:last-child{border-bottom:0}.faq-footer{max-width:694px;margin:0 auto 30px;padding:18px 0;font-size:14px}.faq-footer a{color:var(--accent);text-decoration:none;font-weight:650}
+@media(max-width:760px){.photo-header{padding:12px 15px;min-height:62px;gap:10px;flex-wrap:nowrap}.brand-symbol{width:32px;height:32px}.brand-wordmark{width:158px}.photo-main{padding:24px 15px 14px}.photo-workspace{grid-template-columns:1fr;gap:14px}.photo-controls{gap:12px}.photo-panel,.photo-result{padding:15px}.photo-intro{margin-bottom:18px}.look-grid{gap:8px}.photo-stage{max-width:520px}.faq-footer{margin:0 23px 22px}.compact-faq{padding-top:32px}}
+@media(max-width:420px){.photo-header{display:flex!important;gap:8px}.photo-header nav{margin:0;flex:0 0 auto}.brand-symbol{width:29px;height:29px}.brand-wordmark{width:137px}.photo-brand{gap:7px}.photo-header nav a{padding:7px 6px}.photo-main{padding:21px 12px 12px}.photo-panel,.photo-result{padding:13px}.photo-intro h1{letter-spacing:-1.2px}.photo-intro p{font-size:15px}.result-buttons{gap:6px}.look-grid span{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.look-grid button{transition:none}}
+
+.compact-faq+footer.faq-footer{max-width:694px;margin:0 auto 30px;padding:18px 0;font-size:14px}@media(max-width:740px){.compact-faq+footer.faq-footer{margin:0 23px 25px}}
