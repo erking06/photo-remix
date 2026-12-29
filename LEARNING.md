@@ -1,4 +1,4 @@
-# Learn TensorFlow.js by building Portrait Remix
+# Learn TensorFlow.js by building Photo Remix
 
 This is a small local-browser ML project. The two portrait graph models were pretrained by the authors of the open-source arbitrary-image-stylization-tfjs project. We are not claiming we trained those models. The separate training lesson trains a new one-neuron model on synthetic data. Mosaic is classical image processing, not ML.
 

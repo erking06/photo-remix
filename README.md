@@ -1,4 +1,4 @@
-# Portrait Remix
+# Photo Remix
 
 **A free, browser-local image tool for creative profile pictures.**
 
@@ -35,8 +35,8 @@ Visit the website, upload a photo, choose a look, and download. The site and rep
 You need Git and Python 3.
 
 ```bash
-git clone https://github.com/erking06/portrait-remix.git
-cd portrait-remix
+git clone https://github.com/erking06/photo-remix.git
+cd photo-remix
 python3 -m http.server 8000 --directory dist
 ```
 
