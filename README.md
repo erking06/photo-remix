@@ -2,6 +2,8 @@
 
 A browser-based photo transformation tool built with TensorFlow.js, JavaScript, and HTML Canvas.
 
+**[Try Photo Remix](https://photoremix.co)**
+
 Upload a photo, choose a look, and download a 1024 × 1024 PNG. Everything is processed in your browser. No account, photo uploads to a server, or AI credits required.
 
 ## Looks
