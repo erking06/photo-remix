@@ -6,8 +6,8 @@ Upload a photo, choose Comic, Pixel, or Mosaic, and download a 1024 × 1024 PNG.
 
 ## Looks
 
-- **Comic:** illustrated shading, ink details, and a graphic backdrop.
-- **Pixel:** fine-grained pixel art with a 160 × 160 grid.
+- **Comic:** illustrated shading and ink details, with an optional graphic or white background. The original background is kept by default.
+- **Pixel:** crisp nearest-neighbor pixel art with 160 × 160 (Fine), 128 × 128 (Medium), or 96 × 96 (Bold) grids.
 - **Mosaic:** rebuild your image from 4,096 miniature artworks drawn from a collection of 374 public-domain images.
 
 The optional Custom AI Style control lets you use your own reference image.

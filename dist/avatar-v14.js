@@ -1,4 +1,4 @@
-/* v14: self-contained graphic and mosaic renderer plus controls */
+/* v17: preserve original background; crisp native pixel preview */
 (function(){
 'use strict';
 // Browser-local graphic portrait treatments. TensorFlow.js computes the pixel
@@ -18,7 +18,7 @@ const avatarCanvas=(w,h=w)=>{const c=document.createElement('canvas');c.width=w;
 const cap=(v,min=0,max=255)=>Math.max(min,Math.min(max,v));
 const mix=(a,b,t)=>a+(b-a)*t;
 function luminance(r,g,b){return r*.2126+g*.7152+b*.0722}
-function cropTo(canvas,img){const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height,s=Math.max(canvas.width/w,canvas.height/h);const c=canvas.getContext('2d',{willReadFrequently:true});c.fillStyle='#fff';c.fillRect(0,0,canvas.width,canvas.height);c.imageSmoothingQuality='high';c.drawImage(img,(canvas.width-w*s)/2,(canvas.height-h*s)/2,w*s,h*s)}
+function cropTo(canvas,img,nearest=false){const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height,s=Math.max(canvas.width/w,canvas.height/h);const c=canvas.getContext('2d',{willReadFrequently:true});c.fillStyle='#fff';c.fillRect(0,0,canvas.width,canvas.height);c.imageSmoothingEnabled=!nearest;c.imageSmoothingQuality='high';c.drawImage(img,(canvas.width-w*s)/2,(canvas.height-h*s)/2,w*s,h*s)}
 function connectedLight(data,n){
  const mark=new Uint8Array(n*n),queue=new Uint32Array(n*n);let h=0,t=0;const add=i=>{if(i<0||i>=mark.length||mark[i])return;let k=i*4,min=Math.min(data[k],data[k+1],data[k+2]),max=Math.max(data[k],data[k+1],data[k+2]);if(min<238||max-min>18)return;mark[i]=1;queue[t++]=i};
  for(let i=0;i<n;i++){add(i);add(n*(n-1)+i);add(i*n);add(i*n+n-1)}while(h<t){const i=queue[h++];if(i%n>0)add(i-1);if(i%n<n-1)add(i+1);add(i-n);add(i+n)}const corners=[0,n-1,(n-1)*n,n*n-1].reduce((sum,i)=>sum+mark[i],0);let borders=[0,0,0,0];for(let i=0;i<n;i++){borders[0]+=mark[i];borders[1]+=mark[(n-1)*n+i];borders[2]+=mark[i*n];borders[3]+=mark[i*n+n-1]}return corners>=3&&borders.filter(x=>x>n*.55).length>=3&&t>n*n*.08?mark:null;
@@ -53,14 +53,14 @@ function backdropAt(id,x,y,n){
  return base.map(c=>cap(c*shade));
 }
 function outputImage(c,data){c.getContext('2d').putImageData(data,0,0);return c}
-async function makeGraphicAvatar(source,id,strength=1,report=()=>{}){
+async function makeGraphicAvatar(source,id,strength=1,report=()=>{},settings={}){
  await ensureAvatarRuntime(report);
- const n=id==='pixel'?160:1024, input=avatarCanvas(n);cropTo(input,source);const ctx=input.getContext('2d',{willReadFrequently:true}),raw=ctx.getImageData(0,0,n,n),d=raw.data;const bg=connectedLight(d,n);const matte=bg?null:await portraitMatte(source,n,report);
+ const pixel=id==='pixel',grid=[96,128,160].includes(Number(settings.pixelSize))?Number(settings.pixelSize):160;const n=pixel?grid:1024,input=avatarCanvas(n);cropTo(input,source,pixel);const ctx=input.getContext('2d',{willReadFrequently:true}),raw=ctx.getImageData(0,0,n,n),d=raw.data;const plain=connectedLight(d,n);const replace=settings.background==='graphic'||settings.background==='white';const bg=replace?plain:null;const matte=replace&&!bg?await portraitMatte(source,n,report):null;
  report('Creating your avatar…');
  // Compute local contrast, blurred colors and edge strengths directly from image tensors.
  const [soft,edges]=tf.tidy(()=>{
   const img=tf.browser.fromPixels(input).toFloat().div(255).expandDims();
-  const blur=tf.avgPool(img,id==='pixel'?3:bg?5:11,1,'same').squeeze([0]);
+  const blur=tf.avgPool(img,id==='pixel'?3:plain?5:11,1,'same').squeeze([0]);
   const lum=img.mul(tf.tensor1d([.2126,.7152,.0722])).sum(3).expandDims(3);
   const gx=tf.conv2d(lum,tf.tensor4d([-1,0,1,-2,0,2,-1,0,1],[3,3,1,1]),1,'same');
   const gy=tf.conv2d(lum,tf.tensor4d([-1,-2,-1,0,0,0,1,2,1],[3,3,1,1]),1,'same');
@@ -72,19 +72,20 @@ async function makeGraphicAvatar(source,id,strength=1,report=()=>{}){
    const k=i*4,x=i%n,y=Math.floor(i/n),j=i*3;
    const e=(x<3||x>=n-3||y<3||y>=n-3)?0:edge[i];
    // Preserve details at strong edges, smooth only the flat interior of regions.
-   const sm=id==='pixel'?.02:(bg?.[i]?0:(bg ? .64 : .88)*(1-cap(e*1.3,0,1)));
+   const sm=id==='pixel'?0:(bg?.[i]?0:(plain ? .64 : .88)*(1-cap(e*1.3,0,1)));
    const r=mix(d[k],colors[j]*255,sm),g=mix(d[k+1],colors[j+1]*255,sm),b=mix(d[k+2],colors[j+2]*255,sm);
    let l=luminance(r,g,b)/255,v;
    if(id==='pixel'){
     // 160x160 grid, about 20% finer than the prior 128 grid.
-    const lc=cap(l*1.065-.025,0,1),s=1.12;
-    v=[r,g,b].map(c=>cap(Math.round(cap((c-l*255)*s+lc*255)/17)*17));
+    const lc=cap((l-.035)*1.10,0,1),s=1.17;
+    // No antialias blur or averaged source samples. Reduce colors into distinct bands.
+    v=[r,g,b].map(c=>cap(Math.round(cap((c-l*255)*s+lc*255)/24)*24));
 
    }else{
     // Sharper comic ink, rich but natural colors, and subtle cel-style shading.
     // Already illustrated faces have no extra dot texture and retain their line work.
-    const t=cap((l-.035)*1.07,0,1),steps=bg?10:9,q=Math.round(t*steps)/steps;
-    const lum0=l*255,contrast=mix(t,q,bg ? .58 : .76)*248+3;
+    const t=cap((l-.035)*1.07,0,1),steps=plain?10:9,q=Math.round(t*steps)/steps;
+    const lum0=l*255,contrast=mix(t,q,plain ? .58 : .76)*248+3;
     v=[r,g,b].map(c=>cap((c-lum0)*1.20+contrast));
     const outlines=cap((e-.22)*1.05,0,.58);
     v=v.map((c,k)=>mix(c,[24,24,36][k],outlines));
@@ -92,9 +93,10 @@ async function makeGraphicAvatar(source,id,strength=1,report=()=>{}){
    // Replace only confident background pixels and avoid white matte fringes.
    let a=bg?.[i]?0:matte?matte[i]:1;
    if(bg&&!bg[i]&&a===1){const isEdge=(x>0&&bg[i-1])||(x<n-1&&bg[i+1])||(y>0&&bg[i-n])||(y<n-1&&bg[i+n]);if(isEdge&&Math.min(d[k],d[k+1],d[k+2])>165){a=cap((255-Math.min(d[k],d[k+1],d[k+2]))/90,0,1);}}
+   if(!replace&&plain?.[i])v=[d[k],d[k+1],d[k+2]];
    if(a<1){
-    let b=backdropAt(id,x,y,n);
-    if(id==='comic'&&(bg||matte)){
+    let b=settings.background==='white'?[255,255,255]:backdropAt(id,x,y,n);
+    if(id==='comic'&&settings.background==='graphic'&&(bg||matte)){
       const fg=(xx,yy)=>{if(xx<0||xx>=n||yy<0||yy>=n)return 0;const q=yy*n+xx;return bg?1-bg[q]:matte[q]};
       // A narrow illustrated silhouette stroke and offset deep-blue print shadow.
       const stroke=Math.max(fg(x-3,y),fg(x+3,y),fg(x,y-3),fg(x,y+3),fg(x-2,y-2),fg(x+2,y+2));
@@ -107,7 +109,7 @@ async function makeGraphicAvatar(source,id,strength=1,report=()=>{}){
    const amount=strength;
    for(let c=0;c<3;c++)o[k+c]=cap(mix(d[k+c],v[c],amount));o[k+3]=255;
   }
-  outputImage(input,out);const final=avatarCanvas(1024),gx=final.getContext('2d');gx.imageSmoothingEnabled=id!=='pixel';gx.imageSmoothingQuality='high';gx.drawImage(input,0,0,1024,1024);return final;
+  outputImage(input,out);const final=avatarCanvas(1024),gx=final.getContext('2d');gx.imageSmoothingEnabled=id!=='pixel';gx.imageSmoothingQuality='high';gx.drawImage(input,0,0,1024,1024);if(pixel)final.pixelPreview=input;final.backgroundRetained=replace&&!bg&&!matte;return final;
  }finally{soft.dispose();edges.dispose()}
 }
 window.makeGraphicAvatar=makeGraphicAvatar;
@@ -222,10 +224,10 @@ function finishPortrait(rendered,source){
  ctx.putImageData(result,0,0);
 }
 
-function busy(v){state.busy=v;for(const id of ['content-file','style-file','strength','detail','use-demo','apply'])$(id).disabled=v;for(const b of document.querySelectorAll('[data-ref]'))b.disabled=v;$('export').disabled=v||!state.hasResult;$('compare').disabled=v||!state.hasResult;notify()}
+function busy(v){state.busy=v;for(const id of ['content-file','style-file','strength','detail','use-demo','apply','background-choice','pixel-size'])if($(id))$(id).disabled=v;for(const b of document.querySelectorAll('[data-ref]'))b.disabled=v;$('export').disabled=v||!state.hasResult;$('compare').disabled=v||!state.hasResult;notify()}
 function invalidate(){state.hasResult=false;state.rendered=null;state.comparing=false;result.hidden=true;$('result-empty').hidden=false;$('compare').textContent='Original';$('compare').disabled=true;$('export').disabled=true;notify()}
-function showPhoto(){content.width=content.height=384;cover(content,state.photo);$('source-wrap').hidden=false;[['compare','Original']].forEach(([id,v])=>$(id).textContent=v)}
-function drawOutput(canvas){const g=result.getContext('2d');g.clearRect(0,0,1024,1024);g.imageSmoothingQuality='high';result.style.imageRendering=state.ref==='pixel'&&!state.comparing?'pixelated':'auto';g.drawImage(canvas,0,0,1024,1024);result.hidden=false;$('result-empty').hidden=true}
+function showPhoto(){if($('native-upload-label'))$('native-upload-label').textContent='Replace photo';content.width=content.height=384;cover(content,state.photo);$('source-wrap').hidden=false;[['compare','Original']].forEach(([id,v])=>$(id).textContent=v)}
+function drawOutput(canvas){const pixel=state.ref==='pixel'&&!state.comparing&&!!canvas.pixelPreview;const display=pixel?canvas.pixelPreview:canvas,n=pixel?display.width:1024;result.width=result.height=n;const g=result.getContext('2d');g.clearRect(0,0,n,n);g.imageSmoothingEnabled=!pixel;g.imageSmoothingQuality='high';result.style.imageRendering=pixel?'pixelated':'auto';g.drawImage(display,0,0,n,n);result.hidden=false;$('result-empty').hidden=true}
 async function render(){if(!state.photo||(state.ref==='custom'&&!state.style))return;invalidate();status('Preparing image…');
  let input,refTensor,refVec,contentVec,blend,out;
  try{
@@ -235,8 +237,8 @@ async function render(){if(!state.photo||(state.ref==='custom'&&!state.style))re
   drawOutput(state.rendered);state.hasResult=true;state.comparing=false;status('Ready to download.');return;
  }
  if(state.ref!=='custom'){
-  state.rendered=await window.makeGraphicAvatar(state.photo,state.ref,+$('strength').value/100,msg=>status(msg));
-  drawOutput(state.rendered);state.hasResult=true;state.comparing=false;status('Ready to download.');return;
+  state.rendered=await window.makeGraphicAvatar(state.photo,state.ref,+$('strength').value/100,msg=>status(msg),{background:$('background-choice')?.value||'original',pixelSize:Number($('pixel-size')?.value||160)});
+  drawOutput(state.rendered);state.hasResult=true;state.comparing=false;status(state.rendered.backgroundRetained?'Ready to download. Original background preserved.':'Ready to download.');return;
  }
  const {styleNet,transformNet}=await loadNeuralModels(msg=>{status(msg.includes('Loading')?'Loading styles for the first time…':'Styling your photo…')});status('Styling your photo…');await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const alpha=+$('strength').value/100;
  input=tf.tidy(()=>preprocess(content));refTensor=tf.tidy(()=>preprocess(reference));refVec=tf.tidy(()=>styleNet.predict(refTensor));contentVec=tf.tidy(()=>styleNet.predict(input));blend=tf.tidy(()=>refVec.mul(alpha).add(contentVec.mul(1-alpha)));out=tf.tidy(()=>transformNet.predict([input,blend]).squeeze().clipByValue(0,1));
@@ -244,16 +246,16 @@ async function render(){if(!state.photo||(state.ref==='custom'&&!state.style))re
  }catch(e){invalidate();status('Could not style this photo. '+(e.message||'Try another photo.'),true);throw e}
  finally{for(const t of [input,refTensor,refVec,contentVec,blend,out])t?.dispose()}
 }
-async function choosePreset(id){if(state.busy)return;busy(true);try{state.style=null;state.ref=id;const options=$('photo-options');if(options)options.hidden=id==='mosaic';$('strength').value=100;$('strength-value').textContent='100%';$('detail-wrap').hidden=true;$('style-label').textContent=presets[id];for(const b of document.querySelectorAll('[data-ref]'))b.setAttribute('aria-pressed',String(b.dataset.ref===id));if(state.photo)await render();else status('Ready when you are.')}catch(e){if(!state.error)status(e.message,true)}finally{busy(false)}}
-async function loadFile(file,type='content'){if(state.busy)throw Error('Wait for the current image.');busy(true);try{const img=await readFile(file);if(type==='content'){state.photo=img;state.demo=false;$('content-label').textContent='Your original';showPhoto()}else{state.style=img;state.ref='custom';if($('photo-options'))$('photo-options').hidden=false;$('strength').value=75;$('strength-value').textContent='75%';$('detail-wrap').hidden=false;cover(reference,img);$('style-label').textContent='Your style';for(const b of document.querySelectorAll('[data-ref]'))b.setAttribute('aria-pressed','false')}if(state.photo&&(state.ref!=='custom'||state.style))await render();else status('Choose a portrait to begin.')}
+async function choosePreset(id){if(state.busy)return;busy(true);try{state.style=null;state.ref=id;const options=$('photo-options');if(options)options.hidden=id==='mosaic';if($('background-wrap'))$('background-wrap').hidden=id==='mosaic';if($('pixel-size-wrap'))$('pixel-size-wrap').hidden=id!=='pixel';$('strength').value=100;$('strength-value').textContent='100%';$('detail-wrap').hidden=true;$('style-label').textContent=presets[id];for(const b of document.querySelectorAll('[data-ref]'))b.setAttribute('aria-pressed',String(b.dataset.ref===id));if(state.photo)await render();else status('No photo selected.')}catch(e){if(!state.error)status(e.message,true)}finally{busy(false)}}
+async function loadFile(file,type='content'){if(state.busy)throw Error('Wait for the current image.');busy(true);try{const img=await readFile(file);if(type==='content'){state.photo=img;state.demo=false;$('content-label').textContent=file.name||'Your photo';$('content-label').title=file.name||'Your photo';showPhoto()}else{state.style=img;state.ref='custom';if($('photo-options'))$('photo-options').hidden=false;if($('background-wrap'))$('background-wrap').hidden=true;if($('pixel-size-wrap'))$('pixel-size-wrap').hidden=true;$('strength').value=75;$('strength-value').textContent='75%';$('detail-wrap').hidden=false;cover(reference,img);$('style-label').textContent='Your style';for(const b of document.querySelectorAll('[data-ref]'))b.setAttribute('aria-pressed','false')}if(state.photo&&(state.ref!=='custom'||state.style))await render();else status('Choose a portrait to begin.')}
  catch(e){if(!state.error)status(e.message,true);throw e}finally{busy(false)}}
-async function useDemo(){if(state.busy)return;busy(true);try{state.photo=await loadImage('sample-abstract.svg');state.demo=true;$('content-label').textContent='Example graphic';showPhoto();await render()}catch(e){if(!state.error)status(e.message,true)}finally{busy(false)}}
+async function useDemo(){if(state.busy)return;busy(true);try{state.photo=await loadImage('sample-abstract.svg');state.demo=true;$('content-label').textContent='Example graphic';$('content-label').title='Example graphic';showPhoto();await render()}catch(e){if(!state.error)status(e.message,true)}finally{busy(false)}}
 async function rerender(){if(state.busy||!state.photo)return;busy(true);try{await render()}catch{}finally{busy(false)}}
 $('content-file').addEventListener('change',async e=>{try{if(e.target.files[0])await loadFile(e.target.files[0])}catch{}finally{e.target.value=''}});
 $('style-file').addEventListener('change',async e=>{try{if(e.target.files[0])await loadFile(e.target.files[0],'style')}catch{}finally{e.target.value=''}});
 $('use-demo').addEventListener('click',useDemo);$('apply').addEventListener('click',rerender);
 document.querySelectorAll('[data-ref]').forEach(b=>b.addEventListener('click',()=>choosePreset(b.dataset.ref)));
-$('strength').addEventListener('input',()=>$('strength-value').textContent=$('strength').value+'%');$('strength').addEventListener('change',rerender);$('detail').addEventListener('change',rerender);
+$('strength').addEventListener('input',()=>$('strength-value').textContent=$('strength').value+'%');$('strength').addEventListener('change',rerender);$('detail').addEventListener('change',rerender);$('background-choice')?.addEventListener('change',rerender);$('pixel-size')?.addEventListener('change',rerender);
 $('compare').addEventListener('click',()=>{if(!state.hasResult||state.busy)return;state.comparing=!state.comparing;drawOutput(state.comparing?content:state.rendered);$('compare').textContent=state.comparing?'Styled':'Original'});
 $('export').addEventListener('click',()=>{if(!state.hasResult||state.busy)return;state.rendered.toBlob(b=>{if(!b){status('Download failed. Try again.',true);return}const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='portrait-remix-'+state.ref+'.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)},'image/png')});
 window.PortraitLab={loadFile,getState:()=>({busy:state.busy,ready:!!state.photo&&(state.ref!=='custom'||!!state.style),hasResult:state.hasResult,demo:state.demo,timing:null,status:$('run-status').textContent,error:state.error})};

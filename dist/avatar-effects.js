@@ -16,7 +16,7 @@ const avatarCanvas=(w,h=w)=>{const c=document.createElement('canvas');c.width=w;
 const cap=(v,min=0,max=255)=>Math.max(min,Math.min(max,v));
 const mix=(a,b,t)=>a+(b-a)*t;
 function luminance(r,g,b){return r*.2126+g*.7152+b*.0722}
-function cropTo(canvas,img){const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height,s=Math.max(canvas.width/w,canvas.height/h);const c=canvas.getContext('2d',{willReadFrequently:true});c.fillStyle='#fff';c.fillRect(0,0,canvas.width,canvas.height);c.imageSmoothingQuality='high';c.drawImage(img,(canvas.width-w*s)/2,(canvas.height-h*s)/2,w*s,h*s)}
+function cropTo(canvas,img,nearest=false){const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height,s=Math.max(canvas.width/w,canvas.height/h);const c=canvas.getContext('2d',{willReadFrequently:true});c.fillStyle='#fff';c.fillRect(0,0,canvas.width,canvas.height);c.imageSmoothingEnabled=!nearest;c.imageSmoothingQuality='high';c.drawImage(img,(canvas.width-w*s)/2,(canvas.height-h*s)/2,w*s,h*s)}
 function connectedLight(data,n){
  const mark=new Uint8Array(n*n),queue=new Uint32Array(n*n);let h=0,t=0;const add=i=>{if(i<0||i>=mark.length||mark[i])return;let k=i*4,min=Math.min(data[k],data[k+1],data[k+2]),max=Math.max(data[k],data[k+1],data[k+2]);if(min<238||max-min>18)return;mark[i]=1;queue[t++]=i};
  for(let i=0;i<n;i++){add(i);add(n*(n-1)+i);add(i*n);add(i*n+n-1)}while(h<t){const i=queue[h++];if(i%n>0)add(i-1);if(i%n<n-1)add(i+1);add(i-n);add(i+n)}const corners=[0,n-1,(n-1)*n,n*n-1].reduce((sum,i)=>sum+mark[i],0);let borders=[0,0,0,0];for(let i=0;i<n;i++){borders[0]+=mark[i];borders[1]+=mark[(n-1)*n+i];borders[2]+=mark[i*n];borders[3]+=mark[i*n+n-1]}return corners>=3&&borders.filter(x=>x>n*.55).length>=3&&t>n*n*.08?mark:null;
@@ -51,14 +51,14 @@ function backdropAt(id,x,y,n){
  return base.map(c=>cap(c*shade));
 }
 function outputImage(c,data){c.getContext('2d').putImageData(data,0,0);return c}
-async function makeGraphicAvatar(source,id,strength=1,report=()=>{}){
+async function makeGraphicAvatar(source,id,strength=1,report=()=>{},settings={}){
  await ensureAvatarRuntime(report);
- const n=id==='pixel'?160:1024, input=avatarCanvas(n);cropTo(input,source);const ctx=input.getContext('2d',{willReadFrequently:true}),raw=ctx.getImageData(0,0,n,n),d=raw.data;const bg=connectedLight(d,n);const matte=bg?null:await portraitMatte(source,n,report);
+ const pixel=id==='pixel',grid=[96,128,160].includes(Number(settings.pixelSize))?Number(settings.pixelSize):160;const n=pixel?grid:1024,input=avatarCanvas(n);cropTo(input,source,pixel);const ctx=input.getContext('2d',{willReadFrequently:true}),raw=ctx.getImageData(0,0,n,n),d=raw.data;const plain=connectedLight(d,n);const replace=settings.background==='graphic'||settings.background==='white';const bg=replace?plain:null;const matte=replace&&!bg?await portraitMatte(source,n,report):null;
  report('Creating your avatar…');
  // Compute local contrast, blurred colors and edge strengths directly from image tensors.
  const [soft,edges]=tf.tidy(()=>{
   const img=tf.browser.fromPixels(input).toFloat().div(255).expandDims();
-  const blur=tf.avgPool(img,id==='pixel'?3:bg?5:11,1,'same').squeeze([0]);
+  const blur=tf.avgPool(img,id==='pixel'?3:plain?5:11,1,'same').squeeze([0]);
   const lum=img.mul(tf.tensor1d([.2126,.7152,.0722])).sum(3).expandDims(3);
   const gx=tf.conv2d(lum,tf.tensor4d([-1,0,1,-2,0,2,-1,0,1],[3,3,1,1]),1,'same');
   const gy=tf.conv2d(lum,tf.tensor4d([-1,-2,-1,0,0,0,1,2,1],[3,3,1,1]),1,'same');
@@ -70,19 +70,20 @@ async function makeGraphicAvatar(source,id,strength=1,report=()=>{}){
    const k=i*4,x=i%n,y=Math.floor(i/n),j=i*3;
    const e=(x<3||x>=n-3||y<3||y>=n-3)?0:edge[i];
    // Preserve details at strong edges, smooth only the flat interior of regions.
-   const sm=id==='pixel'?.02:(bg?.[i]?0:(bg ? .64 : .88)*(1-cap(e*1.3,0,1)));
+   const sm=id==='pixel'?0:(bg?.[i]?0:(plain ? .64 : .88)*(1-cap(e*1.3,0,1)));
    const r=mix(d[k],colors[j]*255,sm),g=mix(d[k+1],colors[j+1]*255,sm),b=mix(d[k+2],colors[j+2]*255,sm);
    let l=luminance(r,g,b)/255,v;
    if(id==='pixel'){
     // 160x160 grid, about 20% finer than the prior 128 grid.
-    const lc=cap(l*1.065-.025,0,1),s=1.12;
-    v=[r,g,b].map(c=>cap(Math.round(cap((c-l*255)*s+lc*255)/17)*17));
+    const lc=cap((l-.035)*1.10,0,1),s=1.17;
+    // No antialias blur or averaged source samples. Reduce colors into distinct bands.
+    v=[r,g,b].map(c=>cap(Math.round(cap((c-l*255)*s+lc*255)/24)*24));
 
    }else{
     // Sharper comic ink, rich but natural colors, and subtle cel-style shading.
     // Already illustrated faces have no extra dot texture and retain their line work.
-    const t=cap((l-.035)*1.07,0,1),steps=bg?10:9,q=Math.round(t*steps)/steps;
-    const lum0=l*255,contrast=mix(t,q,bg ? .58 : .76)*248+3;
+    const t=cap((l-.035)*1.07,0,1),steps=plain?10:9,q=Math.round(t*steps)/steps;
+    const lum0=l*255,contrast=mix(t,q,plain ? .58 : .76)*248+3;
     v=[r,g,b].map(c=>cap((c-lum0)*1.20+contrast));
     const outlines=cap((e-.22)*1.05,0,.58);
     v=v.map((c,k)=>mix(c,[24,24,36][k],outlines));
@@ -90,9 +91,10 @@ async function makeGraphicAvatar(source,id,strength=1,report=()=>{}){
    // Replace only confident background pixels and avoid white matte fringes.
    let a=bg?.[i]?0:matte?matte[i]:1;
    if(bg&&!bg[i]&&a===1){const isEdge=(x>0&&bg[i-1])||(x<n-1&&bg[i+1])||(y>0&&bg[i-n])||(y<n-1&&bg[i+n]);if(isEdge&&Math.min(d[k],d[k+1],d[k+2])>165){a=cap((255-Math.min(d[k],d[k+1],d[k+2]))/90,0,1);}}
+   if(!replace&&plain?.[i])v=[d[k],d[k+1],d[k+2]];
    if(a<1){
-    let b=backdropAt(id,x,y,n);
-    if(id==='comic'&&(bg||matte)){
+    let b=settings.background==='white'?[255,255,255]:backdropAt(id,x,y,n);
+    if(id==='comic'&&settings.background==='graphic'&&(bg||matte)){
       const fg=(xx,yy)=>{if(xx<0||xx>=n||yy<0||yy>=n)return 0;const q=yy*n+xx;return bg?1-bg[q]:matte[q]};
       // A narrow illustrated silhouette stroke and offset deep-blue print shadow.
       const stroke=Math.max(fg(x-3,y),fg(x+3,y),fg(x,y-3),fg(x,y+3),fg(x-2,y-2),fg(x+2,y+2));
@@ -105,7 +107,7 @@ async function makeGraphicAvatar(source,id,strength=1,report=()=>{}){
    const amount=strength;
    for(let c=0;c<3;c++)o[k+c]=cap(mix(d[k+c],v[c],amount));o[k+3]=255;
   }
-  outputImage(input,out);const final=avatarCanvas(1024),gx=final.getContext('2d');gx.imageSmoothingEnabled=id!=='pixel';gx.imageSmoothingQuality='high';gx.drawImage(input,0,0,1024,1024);return final;
+  outputImage(input,out);const final=avatarCanvas(1024),gx=final.getContext('2d');gx.imageSmoothingEnabled=id!=='pixel';gx.imageSmoothingQuality='high';gx.drawImage(input,0,0,1024,1024);if(pixel)final.pixelPreview=input;final.backgroundRetained=replace&&!bg&&!matte;return final;
  }finally{soft.dispose();edges.dispose()}
 }
 window.makeGraphicAvatar=makeGraphicAvatar;
